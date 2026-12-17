@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Manual book sistem backup otomatis folder D:\Shortcut ke NAS menggunakan ROBOCOPY dan Windows Task Scheduler.">
+<title>Manual Book — Automatic Backup Shortcut</title>
+<style>
+:root{--navy:#17243a;--blue:#3979f6;--ink:#1d2939;--muted:#667085;--line:#e4e7ec;--bg:#f4f6fa;--card:#fff;--green:#16845b;--code:#101828}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Inter,Segoe UI,Arial,sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.topbar{height:64px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1380px)/2));position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #10182822}
+.brand{font-weight:750;letter-spacing:.3px}.brand small{display:block;color:#b9c5d6;font-size:10px;font-weight:500;letter-spacing:1.5px}
+.actions{display:flex;gap:9px}.btn{border:1px solid #ffffff40;background:#ffffff12;color:white;padding:8px 13px;border-radius:8px;font:600 13px inherit;cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue)}
+.layout{max-width:1380px;margin:28px auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px}
+.sidebar{align-self:start;position:sticky;top:88px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px 12px;max-height:calc(100vh - 110px);overflow:auto}
+.side-title{font-size:11px;color:#98a2b3;font-weight:800;letter-spacing:1.2px;padding:0 10px 10px}.nav a{display:block;color:#475467;padding:8px 10px;border-radius:7px;font-size:13px}.nav a:hover{background:#eff4ff;color:#245edb;text-decoration:none}.nav .sub{padding-left:23px;font-size:12px}
+main{min-width:0}.hero{background:linear-gradient(120deg,#17243a,#243e67);color:white;border-radius:16px;padding:38px 40px;margin-bottom:20px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff20;border-radius:50%;right:-65px;top:-110px;box-shadow:0 0 0 30px #ffffff08,0 0 0 65px #ffffff06}
+.eyebrow{color:#9dbbff;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:1.8px}.hero h1{font-size:34px;line-height:1.2;margin:9px 0}.hero p{color:#d0d9e8;max-width:660px;margin:8px 0 0}.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.pill{font-size:11px;border:1px solid #ffffff35;border-radius:30px;padding:5px 10px;color:#e5edfa}
+.panel,.section{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:25px 28px;margin-bottom:18px;box-shadow:0 2px 5px #10182808}
+.panel h2,.section h2{font-size:21px;margin:0 0 13px;line-height:1.35}.section h3{font-size:16px;margin:22px 0 8px}.section p{margin:8px 0}.muted{color:var(--muted)}.callout{border-left:4px solid var(--blue);background:#eff5ff;padding:12px 15px;border-radius:0 8px 8px 0;margin:15px 0}.warn{border-left-color:#d98a16;background:#fff8e8}.success{border-left-color:var(--green);background:#ecfdf3}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat{border:1px solid var(--line);border-radius:10px;padding:14px}.stat b{display:block;font-size:20px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8fafc;color:#475467;font-weight:700}
+code{font-family:Consolas,Monaco,monospace;font-size:.92em;background:#f2f4f7;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);color:#e6edf7;padding:18px;border-radius:10px;overflow:auto;font:12px/1.7 Consolas,Monaco,monospace;white-space:pre;margin:12px 0}pre code{background:none;color:inherit;padding:0}
+ol,ul{padding-left:22px}li{margin:5px 0}.path{display:block;background:#f8fafc;border:1px solid var(--line);border-radius:7px;padding:9px 12px;font:12px Consolas,monospace;overflow-wrap:anywhere;margin:7px 0}
+.footer{text-align:center;color:#98a2b3;font-size:12px;padding:15px 0 35px}
+@media(max-width:850px){.layout{grid-template-columns:1fr;margin:16px auto}.sidebar{position:static;max-height:none}.nav{columns:2}.hero{padding:28px 24px}.hero h1{font-size:28px}}
+@media(max-width:520px){.topbar{padding:0 14px}.actions .btn{padding:7px 9px;font-size:11px}.layout{padding:0 12px}.panel,.section{padding:19px 17px}.grid{grid-template-columns:1fr}.nav{columns:1}}
+@media print{body{background:white;font-size:11pt}.topbar,.sidebar,.actions{display:none!important}.layout{display:block;max-width:none;margin:0;padding:0}.hero{background:#17243a!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;border-radius:0}.panel,.section{box-shadow:none;break-inside:avoid;border:1px solid #ddd}.section{break-before:auto}a{color:inherit;text-decoration:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;print-color-adjust:exact;-webkit-print-color-adjust:exact}.footer{padding-bottom:0}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">BACKUP SYSTEM<small>TECHNICAL DOCUMENTATION</small></div>
+  <div class="actions">
+    <button class="btn" onclick="window.print()">Cetak / Simpan PDF</button>
+    <button class="btn primary" onclick="document.getElementById('script').scrollIntoView()">Lihat Script</button>
+  </div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-title">DAFTAR ISI</div>
+  <nav class="nav">
+    <a href="#overview">1. Pendahuluan</a>
+    <a href="#requirements">2. Persyaratan</a>
+    <a href="#structure">3. Struktur tujuan</a>
+    <a href="#script">4. Membuat script BAT</a>
+    <a href="#options">5. Parameter ROBOCOPY</a>
+    <a href="#manual">6. Backup manual</a>
+    <a href="#scheduler">7. Jadwal otomatis</a>
+    <a href="#test">8. Pengujian task</a>
+    <a href="#troubleshoot">9. Troubleshooting</a>
+    <a href="#maintenance">10. Pemeliharaan</a>
+    <a href="#summary">11. Ringkasan</a>
+  </nav>
+</aside>
+<main>
+<section class="hero">
+  <div class="eyebrow">Manual book · Versi 1.0</div>
+  <h1>Automatic Backup<br>Shortcut</h1>
+  <p>Panduan instalasi, konfigurasi, penjadwalan, dan pemeliharaan backup folder Windows ke Network Attached Storage (NAS) menggunakan ROBOCOPY.</p>
+  <div class="meta"><span class="pill">Windows 10 / 11</span><span class="pill">ROBOCOPY</span><span class="pill">Interval 30 menit</span><span class="pill">Network Storage</span></div>
+</section>
+
+<section class="panel" id="overview">
+  <h2>Gambaran Sistem</h2>
+  <p>Sistem menyalin isi folder lokal <code>D:\Shortcut</code> ke folder jaringan pada server <code>192.168.1.250</code>. Windows Task Scheduler menjalankan file BAT secara berkala setiap 30 menit.</p>
+  <div class="grid">
+    <div class="stat"><b>30 menit</b><span>Interval penjadwalan</span></div>
+    <div class="stat"><b>ROBOCOPY</b><span>Mesin penyalinan file</span></div>
+    <div class="stat"><b>NAS / SMB</b><span>Lokasi penyimpanan tujuan</span></div>
+    <div class="stat"><b>LOG+</b><span>Log ditambahkan, bukan ditimpa</span></div>
+  </div>
+  <div class="callout success"><b>Mode backup:</b> penyalinan bertahap (incremental-style). File baru dan file sumber yang lebih baru disalin. File yang hanya ada di tujuan tidak dihapus.</div>
+</section>
+
+<section class="section" id="requirements">
+  <h2>2. Persyaratan Sistem</h2>
+  <ul>
+    <li>Komputer Windows menyala pada waktu jadwal backup.</li>
+    <li>Folder sumber <code>D:\Shortcut</code> tersedia dan dapat dibaca.</li>
+    <li>Server <code>192.168.1.250</code> dapat dijangkau melalui jaringan.</li>
+    <li>Share <code>\\192.168.1.250\data</code> dapat diakses.</li>
+    <li>Akun Windows yang menjalankan BAT memiliki izin membaca sumber serta membuat folder dan menulis file pada share tujuan.</li>
+    <li>ROBOCOPY tersedia secara bawaan pada Windows modern.</li>
+  </ul>
+  <div class="callout warn"><b>Penting untuk Task Scheduler:</b> gunakan akun Windows yang memang memiliki akses ke share jaringan. Jangan mengandalkan drive jaringan yang dipetakan seperti Z:. Gunakan UNC path seperti yang tercantum di panduan ini. Akun SYSTEM umumnya tidak memiliki kredensial share pengguna.</div>
+</section>
+
+<section class="section" id="structure">
+  <h2>3. Struktur Folder Tujuan</h2>
+  <p>Script akan mencoba membuat folder backup dan folder log apabila belum tersedia.</p>
+  <pre>\\192.168.1.250\data\IM\
+├── shortcut\
+└── log_backup\
+    └── backup_shortcut.log</pre>
+  <p>Lokasi file log:</p>
+  <span class="path">\\192.168.1.250\data\IM\log_backup\backup_shortcut.log</span>
+</section>
+
+<section class="section" id="script">
+  <h2>4. Membuat File Backup BAT</h2>
+  <ol>
+    <li>Buka Notepad.</li>
+    <li>Salin script lengkap di bawah ini.</li>
+    <li>Pilih <b>File → Save As</b>.</li>
+    <li>Simpan sebagai <code>backup_shortcut.bat</code>, misalnya di <code>D:\server\backup_shortcut.bat</code>.</li>
+    <li>Pada <b>Save as type</b>, pilih <b>All Files (*.*)</b> agar file tidak tersimpan sebagai .txt.</li>
+  </ol>
+  <pre><code>@echo off
+title BACKUP SHORTCUT
+
+set "SOURCE=D:\Shortcut"
+set "DEST=\\192.168.1.250\data\IM\shortcut"
+set "LOGDIR=\\192.168.1.250\data\IM\log_backup"
+set "LOGFILE=%LOGDIR%\backup_shortcut.log"
+
+echo Memeriksa folder tujuan...
+
+if not exist "%DEST%\" mkdir "%DEST%"
+if not exist "%LOGDIR%\" mkdir "%LOGDIR%"
+
+if not exist "%DEST%\" (
+    echo GAGAL: Folder tujuan backup tidak dapat diakses.
+    exit /b 16
+)
+
+if not exist "%LOGDIR%\" (
+    echo GAGAL: Folder log tidak dapat diakses.
+    exit /b 16
+)
+
+echo Memulai backup...
+robocopy "%SOURCE%" "%DEST%" /E /XO /Z /J /R:3 /W:5 /MT:8 /COPY:DAT /DCOPY:DAT /NP /TEE /LOG+:"%LOGFILE%"
+
+set "RC=%ERRORLEVEL%"
+echo.
+echo ROBOCOPY exit code: %RC%
+
+exit /b %RC%</code></pre>
+  <div class="callout">Script memeriksa akses folder tujuan dan log setelah mencoba membuatnya. Jika share tidak tersedia atau izin tidak cukup, script berhenti. Output ROBOCOPY tampil di terminal dan ditambahkan ke file log.</div>
+</section>
+
+<section class="section" id="options">
+  <h2>5. Penjelasan Parameter ROBOCOPY</h2>
+  <table>
+    <thead><tr><th>Parameter</th><th>Fungsi</th></tr></thead>
+    <tbody>
+      <tr><td><code>/E</code></td><td>Menyalin seluruh subfolder, termasuk folder kosong.</td></tr>
+      <tr><td><code>/XO</code></td><td>Melewati file sumber yang lebih lama daripada file tujuan yang bersesuaian.</td></tr>
+      <tr><td><code>/Z</code></td><td>Menggunakan mode restartable untuk membantu melanjutkan penyalinan yang terputus.</td></tr>
+      <tr><td><code>/J</code></td><td>Menggunakan unbuffered I/O, berguna untuk file berukuran besar.</td></tr>
+      <tr><td><code>/R:3</code></td><td>Mengulang penyalinan yang gagal maksimal 3 kali.</td></tr>
+      <tr><td><code>/W:5</code></td><td>Menunggu 5 detik di antara percobaan ulang.</td></tr>
+      <tr><td><code>/MT:8</code></td><td>Menggunakan hingga 8 thread penyalinan.</td></tr>
+      <tr><td><code>/COPY:DAT</code></td><td>Menyalin data, atribut, dan timestamp file.</td></tr>
+      <tr><td><code>/DCOPY:DAT</code></td><td>Menyalin data, atribut, dan timestamp direktori.</td></tr>
+      <tr><td><code>/NP</code></td><td>Tidak menampilkan persentase progres.</td></tr>
+      <tr><td><code>/TEE</code></td><td>Menampilkan output di terminal. Dengan /LOG, output juga ditulis ke log.</td></tr>
+      <tr><td><code>/LOG+:"file"</code></td><td>Menambahkan output ke file log yang sudah ada.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>Perhatian:</b> <code>/XO</code> bukan pembanding isi file. File sumber yang lebih lama akan dilewati. File yang hanya ada di tujuan tidak dihapus. Ini bukan mode mirror. Karena menggunakan <code>/LOG+</code>, ukuran log akan terus bertambah; pantau dan arsipkan log secara berkala.</div>
+  <p><b>Kode keluar ROBOCOPY:</b> kode 0–7 umumnya menunjukkan tidak ada kegagalan fatal (meskipun beberapa kode menandakan file disalin atau perbedaan ditemukan). Kode 8 atau lebih menunjukkan setidaknya satu kegagalan penyalinan.</p>
+</section>
+
+<section class="section" id="manual">
+  <h2>6. Menjalankan Backup Secara Manual</h2>
+  <ol>
+    <li>Pastikan komputer terhubung ke jaringan dan share tujuan dapat diakses.</li>
+    <li>Klik dua kali <code>backup_shortcut.bat</code>.</li>
+    <li>Terminal menampilkan proses penyalinan.</li>
+    <li>Setelah selesai, terminal ditutup otomatis.</li>
+    <li>Periksa hasil di folder <code>shortcut</code> dan log di folder <code>log_backup</code>.</li>
+  </ol>
+  <p>Jalankan pengujian manual sebelum membuat jadwal otomatis agar masalah izin atau koneksi jaringan dapat diketahui lebih awal.</p>
+</section>
+
+<section class="section" id="scheduler">
+  <h2>7. Menjadwalkan Backup Setiap 30 Menit</h2>
+  <h3>A. Membuka Task Scheduler</h3>
+  <ol><li>Tekan <kbd>Win</kbd> + <kbd>R</kbd>.</li><li>Ketik <code>taskschd.msc</code>, lalu tekan Enter.</li></ol>
+  <h3>B. Membuat Task</h3>
+  <ol>
+    <li>Pada panel kanan, pilih <b>Create Task</b> (bukan Create Basic Task).</li>
+    <li>Tab <b>General</b>: isi Name dengan <code>AUTO BACKUP SHORTCUT</code>.</li>
+    <li>Pilih akun Windows yang memiliki izin akses ke share jaringan.</li>
+    <li>Pilih <b>Run whether user is logged on or not</b> jika diperlukan dan kredensial akun tersedia.</li>
+    <li>Centang <b>Run with highest privileges</b> hanya jika memang diperlukan.</li>
+  </ol>
+  <h3>C. Membuat Trigger</h3>
+  <ol>
+    <li>Buka tab <b>Triggers</b>, lalu klik <b>New</b>.</li>
+    <li>Begin the task: <b>On a schedule</b>.</li>
+    <li>Pilih <b>Daily</b> dan atur waktu mulai.</li>
+    <li>Centang <b>Repeat task every</b>, lalu pilih <b>30 minutes</b>.</li>
+    <li>Atur <b>For a duration</b> menjadi <b>Indefinitely</b>.</li>
+    <li>Pastikan <b>Enabled</b> dicentang, lalu klik OK.</li>
+  </ol>
+  <h3>D. Membuat Action</h3>
+  <ol>
+    <li>Buka tab <b>Actions</b>, lalu klik <b>New</b>.</li>
+    <li>Action: <b>Start a program</b>.</li>
+    <li>Program/script: masukkan lokasi file BAT, misalnya <code>D:\server\backup_shortcut.bat</code>.</li>
+    <li>Klik OK.</li>
+  </ol>
+  <h3>E. Mengatur Settings</h3>
+  <ol>
+    <li>Aktifkan <b>Allow task to be run on demand</b>.</li>
+    <li>Aktifkan <b>Run task as soon as possible after a scheduled start is missed</b> jika sesuai kebutuhan.</li>
+    <li>Pada <b>If the task is already running</b>, pilih <b>Do not start a new instance</b>.</li>
+    <li>Klik OK untuk menyimpan. Masukkan kredensial akun jika diminta.</li>
+  </ol>
+  <div class="callout warn"><b>Catatan jadwal:</b> komputer harus menyala. Jika komputer tidur, jadwal dapat terlewat kecuali pengaturan daya dan opsi wake computer mendukungnya. Pastikan backup biasanya selesai dalam waktu kurang dari 30 menit. Pengaturan <i>Do not start a new instance</i> mencegah proses backup bertumpuk.</div>
+</section>
+
+<section class="section" id="test">
+  <h2>8. Menguji Task</h2>
+  <ol>
+    <li>Buka Task Scheduler dan cari <code>AUTO BACKUP SHORTCUT</code> di Task Scheduler Library.</li>
+    <li>Klik kanan task, lalu pilih <b>Run</b>.</li>
+    <li>Tunggu proses selesai.</li>
+    <li>Periksa <b>Last Run Result</b> dan tab History jika riwayat diaktifkan.</li>
+    <li>Periksa file log dan pastikan file yang diharapkan tersedia di folder tujuan.</li>
+  </ol>
+</section>
+
+<section class="section" id="troubleshoot">
+  <h2>9. Troubleshooting</h2>
+  <h3>Folder jaringan tidak dapat diakses</h3>
+  <ul><li>Buka File Explorer dan masukkan <code>\\192.168.1.250\data</code>.</li><li>Periksa koneksi jaringan, izin share, dan izin NTFS.</li><li>Pastikan task berjalan menggunakan akun Windows yang benar.</li></ul>
+  <h3>Berhasil manual tetapi gagal dari Task Scheduler</h3>
+  <ul><li>Periksa akun pada tab General.</li><li>Gunakan UNC path, bukan drive jaringan yang dipetakan.</li><li>Periksa Last Run Result dan History.</li></ul>
+  <h3>Log tidak bertambah</h3>
+  <ul><li>Pastikan folder <code>log_backup</code> dapat ditulis.</li><li>Pastikan task berhasil berjalan dan path log benar.</li></ul>
+  <h3>File tidak disalin</h3>
+  <ul><li>Periksa apakah file sumber lebih lama daripada file tujuan; <code>/XO</code> akan melewatinya.</li><li>Periksa pesan kesalahan di log.</li><li>Periksa izin baca pada sumber dan izin tulis pada tujuan.</li></ul>
+  <h3>Task tidak berjalan setiap 30 menit</h3>
+  <ul><li>Pastikan trigger Enabled dan pengulangan 30 minutes.</li><li>Pastikan komputer menyala dan periksa tab Conditions.</li><li>Periksa History pada Task Scheduler.</li></ul>
+</section>
+
+<section class="section" id="maintenance">
+  <h2>10. Keamanan dan Pemeliharaan</h2>
+  <ul>
+    <li>Jangan menghapus folder sumber sebelum hasil backup diverifikasi.</li>
+    <li>Periksa log secara berkala dan pantau kapasitas NAS.</li>
+    <li>Karena log menggunakan append, pertimbangkan pengarsipan atau rotasi log berkala.</li>
+    <li>Batasi izin folder backup hanya untuk akun yang memerlukannya.</li>
+    <li>Pertimbangkan salinan backup tambahan di media atau lokasi berbeda.</li>
+    <li>Uji pemulihan file secara berkala. Backup belum teruji sebelum file berhasil dipulihkan.</li>
+  </ul>
+  <div class="callout success"><b>Praktik yang disarankan:</b> lakukan uji restore terhadap beberapa file secara berkala untuk memastikan data backup benar-benar dapat digunakan.</div>
+</section>
+
+<section class="section" id="summary">
+  <h2>11. Ringkasan Konfigurasi</h2>
+  <table>
+    <tbody>
+      <tr><th>Nama Task</th><td>AUTO BACKUP SHORTCUT</td></tr>
+      <tr><th>Sumber</th><td><code>D:\Shortcut</code></td></tr>
+      <tr><th>Tujuan</th><td><code>\\192.168.1.250\data\IM\shortcut</code></td></tr>
+      <tr><th>Folder Log</th><td><code>\\192.168.1.250\data\IM\log_backup</code></td></tr>
+      <tr><th>File Log</th><td><code>backup_shortcut.log</code></td></tr>
+      <tr><th>Interval</th><td>Setiap 30 menit</td></tr>
+      <tr><th>Metode</th><td>ROBOCOPY dengan /E dan /XO</td></tr>
+      <tr><th>Penghapusan</th><td>File tujuan yang tidak ada di sumber tidak dihapus</td></tr>
+      <tr><th>Log</th><td>Ditampilkan di terminal dan ditambahkan ke file log</td></tr>
+    </tbody>
+  </table>
+</section>
+<div class="footer">MANUAL BOOK · AUTOMATIC BACKUP SHORTCUT · VERSI 1.0</div>
+</main>
+</div>
+</body>
+</html>
